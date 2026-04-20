@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brief prospect — CogX</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --teal: #28D2C3;
+    --navy: #230F46;
+    --yellow: #FFC33C;
+    --gray: #F0F1F1;
+    --navy-light: #3a1e6e;
+    --teal-dark: #1aada0;
+  }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--gray);
+    color: var(--navy);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .app {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 3rem;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-mark {
+    width: 32px;
+    height: 32px;
+  }
+
+  .logo-text {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: -0.5px;
+  }
+
+  .logo-text span { color: var(--teal); }
+
+  .header-title {
+    text-align: right;
+  }
+
+  .header-title h1 {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .header-title p {
+    font-size: 11px;
+    font-weight: 300;
+    color: #888;
+    margin-top: 2px;
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    margin-bottom: 1.75rem;
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+  }
+
+  .progress-label {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #999;
+  }
+
+  .progress-count {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--navy);
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: #ddd;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--teal);
+    border-radius: 2px;
+    transition: width 0.35s ease;
+  }
+
+  /* Sections */
+  .section {
+    margin-bottom: 1.25rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.6rem 0.875rem;
+    background: var(--navy);
+    border-radius: 6px 6px 0 0;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+  }
+
+  .section-header:hover { background: var(--navy-light); }
+
+  .section-chevron {
+    font-size: 10px;
+    color: var(--teal);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .section.collapsed .section-chevron { transform: rotate(-90deg); }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: white;
+    flex: 1;
+  }
+
+  .section-badge {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 8px;
+    background: rgba(40,210,195,0.2);
+    color: var(--teal);
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+
+  .section-body {
+    background: white;
+    border-radius: 0 0 6px 6px;
+    border: 1px solid #e8e8e8;
+    border-top: none;
+    overflow: hidden;
+    transition: max-height 0.25s ease;
+  }
+
+  .section.collapsed .section-body {
+    max-height: 0 !important;
+  }
+
+  /* Question rows */
+  .question {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 0.75rem 0.875rem;
+    border-bottom: 1px solid #f2f2f2;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+
+  .question:last-child { border-bottom: none; }
+  .question:hover { background: #fafafa; }
+  .question.done { background: #f7fffe; }
+
+  .checkbox {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border: 1.5px solid #ccc;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    background: white;
+  }
+
+  .question.done .checkbox {
+    background: var(--teal);
+    border-color: var(--teal);
+  }
+
+  .check-svg { display: none; }
+  .question.done .check-svg { display: block; }
+
+  .q-body { flex: 1; }
+
+  .q-text {
+    font-size: 13.5px;
+    font-weight: 400;
+    color: var(--navy);
+    line-height: 1.5;
+    transition: color 0.15s;
+  }
+
+  .question.done .q-text {
+    color: #999;
+    text-decoration: line-through;
+    text-decoration-color: var(--teal);
+  }
+
+  .q-hint {
+    font-size: 11px;
+    font-weight: 300;
+    color: #aaa;
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+
+  .q-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 1px 7px;
+    border-radius: 3px;
+    margin-top: 5px;
+    letter-spacing: 0.03em;
+  }
+
+  .tag-key { background: #fff4d6; color: #b8860b; }
+  .tag-signal { background: #e0faf8; color: #1aada0; }
+  .tag-budget { background: #ffeaea; color: #c0392b; }
+
+  /* Signals panel */
+  .signals-wrap {
+    background: var(--navy);
+    border-radius: 6px;
+    padding: 1rem 1.125rem;
+    margin-bottom: 1.25rem;
+    min-height: 60px;
+    display: none;
+  }
+
+  .signals-wrap.visible { display: block; }
+
+  .signals-title {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--teal);
+    margin-bottom: 8px;
+  }
+
+  .signal-item {
+    font-size: 12px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.85);
+    padding: 3px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .signal-item::before {
+    content: "›";
+    color: var(--teal);
+    font-size: 14px;
+    line-height: 1.2;
+    flex-shrink: 0;
+  }
+
+  /* Reset */
+  .footer {
+    display: flex;
+    justify-content: center;
+    margin-top: 1.5rem;
+  }
+
+  .reset-btn {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #bbb;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 4px;
+    transition: color 0.15s;
+  }
+
+  .reset-btn:hover { color: var(--navy); }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, #ddd, transparent);
+    margin: 0.5rem 0 1.25rem;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="logo">
+      <svg class="logo-mark" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M6 8L16 20L26 8" stroke="#28D2C3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M6 14L16 26L26 14" stroke="#230F46" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="logo-text">cog<span>X</span></span>
+    </div>
+    <div class="header-title">
+      <h1>Brief prospect</h1>
+      <p>Guide de découverte client</p>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span class="progress-label">Avancement</span>
+      <span class="progress-count" id="prog-count">0 / 0</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="prog-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div id="sections-container"></div>
+
+  <div class="divider"></div>
+
+  <div class="signals-wrap" id="signals-wrap">
+    <div class="signals-title">Signaux détectés</div>
+    <div id="signals-list"></div>
+  </div>
+
+  <div class="footer">
+    <button class="reset-btn" onclick="resetAll()">↺ Réinitialiser</button>
+  </div>
+
+</div>
+
+<script>
+const data = [
+  {
+    id: "ctx",
+    label: "01 — Contexte",
+    questions: [
+      { id:"c1", text:"Qu'est-ce qui vous a amené à chercher un accompagnement à ce moment précis ?", hint:"Le déclencheur réel — ne jamais sauter", tag:"signal", signal:"Déclencheur identifié" },
+      { id:"c2", text:"Quel est votre périmètre ? (effectifs, sites, scope managérial)", hint:"Calibre la taille de l'intervention", tag:null, signal:null },
+      { id:"c3", text:"Avez-vous déjà tenté des actions sur ce sujet ? Avec quel résultat ?", hint:"Si échec précédent → ancrer sur la différence CogX", tag:"key", signal:"Tentatives précédentes" },
+      { id:"c4", text:"Qui d'autre est impliqué dans cette décision en interne ?", hint:"Cartographie des parties prenantes", tag:"signal", signal:"Autres décideurs identifiés" },
+    ]
+  },
+  {
+    id: "prob",
+    label: "02 — Problème",
+    questions: [
+      { id:"p1", text:"Si vous deviez résumer le problème en une phrase, ce serait quoi ?", hint:"Récupérer les mots du client — à réutiliser dans la propale", tag:"key", signal:"Formulation client capturée" },
+      { id:"p2", text:"Concrètement, qu'est-ce qui se passe aujourd'hui que vous aimeriez changer ?", hint:"Faire préciser les symptômes observables", tag:null, signal:null },
+      { id:"p3", text:"Ce problème concerne plutôt les managers, les équipes, ou les deux ?", hint:"Cible le format d'intervention", tag:null, signal:null },
+      { id:"p4", text:"Y a-t-il des moments où ce problème est particulièrement fort ?", hint:"Révèle les pics de douleur", tag:"signal", signal:"Pics de douleur identifiés" },
+    ]
+  },
+  {
+    id: "imp",
+    label: "03 — Impact",
+    questions: [
+      { id:"i1", text:"Qu'est-ce qui se passerait si vous ne faisiez rien dans les 6 prochains mois ?", hint:"Crée l'urgence — question SPIN Implication clé", tag:"key", signal:"Urgence confirmée" },
+      { id:"i2", text:"Ce problème a-t-il un impact sur votre capacité à recruter ou fidéliser des talents ?", hint:"Lien avec l'attractivité employeur", tag:"signal", signal:"Impact talents" },
+      { id:"i3", text:"Des projets importants sont-ils bloqués ou ralentis à cause de ça ?", hint:"Révèle le coût indirect", tag:"signal", signal:"Projets bloqués" },
+      { id:"i4", text:"Avez-vous des données chiffrées sur ce sujet ? (absentéisme, turnover, etc.)", hint:"Données → ROI futur, ancrage preuve", tag:"signal", signal:"Données chiffrées disponibles" },
+    ]
+  },
+  {
+    id: "dec",
+    label: "04 — Décision",
+    questions: [
+      { id:"d1", text:"Si on résolvait ce problème, à quoi ressemblerait le succès pour vous ?", hint:"La question SPIN la plus importante — écouter attentivement", tag:"key", signal:"Vision du succès capturée" },
+      { id:"d2", text:"Quel format vous parlerait le plus ? (formation, conférence, accompagnement, diagnostic)", hint:"Oriente vers le bon format CogX", tag:null, signal:null },
+      { id:"d3", text:"Vous avez un budget indicatif pour ce type d'action ?", hint:"Poser la question directement, sans hésiter", tag:"budget", signal:"Budget identifié" },
+      { id:"d4", text:"Quelle est votre temporalité idéale ? Y a-t-il des jalons à respecter ?", hint:"Contraintes de timing — séminaire, comité, etc.", tag:"signal", signal:"Temporalité identifiée" },
+      { id:"d5", text:"Qu'est-ce qui vous aiderait à prendre votre décision après cette réunion ?", hint:"Condition de validation interne", tag:"key", signal:"Condition de décision connue" },
+    ]
+  }
+];
+
+const tagLabels = { key: "clé", signal: "signal", budget: "budget" };
+let checked = new Set();
+let collapsed = new Set();
+
+function buildUI() {
+  const container = document.getElementById('sections-container');
+  container.innerHTML = '';
+
+  data.forEach(section => {
+    const sec = document.createElement('div');
+    sec.className = 'section' + (collapsed.has(section.id) ? ' collapsed' : '');
+    sec.id = 'sec_' + section.id;
+
+    const doneCount = section.questions.filter(q => checked.has(q.id)).length;
+    const total = section.questions.length;
+
+    sec.innerHTML = `
+      <div class="section-header" onclick="toggleSection('${section.id}')">
+        <span class="section-chevron">▼</span>
+        <span class="section-label">${section.label}</span>
+        <span class="section-badge">${doneCount}/${total}</span>
+      </div>
+      <div class="section-body" id="body_${section.id}" style="max-height: ${collapsed.has(section.id) ? '0' : (total * 90 + 20) + 'px'}">
+        ${section.questions.map(q => `
+          <div class="question ${checked.has(q.id) ? 'done' : ''}" id="q_${q.id}" onclick="toggle('${q.id}')">
+            <div class="checkbox">
+              <svg class="check-svg" width="10" height="8" viewBox="0 0 10 8" fill="none">
+                <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="q-body">
+              <div class="q-text">${q.text}</div>
+              ${q.hint ? `<div class="q-hint">${q.hint}</div>` : ''}
+              ${q.tag ? `<span class="q-tag tag-${q.tag}">${tagLabels[q.tag]}</span>` : ''}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    container.appendChild(sec);
+  });
+
+  updateProgress();
+  updateSignals();
+}
+
+function toggle(id) {
+  if (checked.has(id)) checked.delete(id);
+  else checked.add(id);
+  buildUI();
+}
+
+function toggleSection(id) {
+  if (collapsed.has(id)) collapsed.delete(id);
+  else collapsed.add(id);
+  buildUI();
+}
+
+function updateProgress() {
+  let total = 0, done = 0;
+  data.forEach(s => {
+    total += s.questions.length;
+    done += s.questions.filter(q => checked.has(q.id)).length;
+  });
+  document.getElementById('prog-count').textContent = `${done} / ${total}`;
+  document.getElementById('prog-fill').style.width = total > 0 ? Math.round((done/total)*100) + '%' : '0%';
+}
+
+function updateSignals() {
+  const signals = [];
+  data.forEach(s => s.questions.forEach(q => {
+    if (checked.has(q.id) && q.signal) signals.push(q.signal);
+  }));
+  const wrap = document.getElementById('signals-wrap');
+  const list = document.getElementById('signals-list');
+  if (signals.length > 0) {
+    wrap.classList.add('visible');
+    list.innerHTML = signals.map(s => `<div class="signal-item">${s}</div>`).join('');
+  } else {
+    wrap.classList.remove('visible');
+  }
+}
+
+function resetAll() {
+  checked.clear();
+  buildUI();
+}
+
+buildUI();
+</script>
+</body>
+</html>
